@@ -1,3 +1,9 @@
+## [4.3.0](https://github.com/adamhl8/configs/compare/v4.2.0..v4.3.0) - 2026-12-03
+
+### ✨ Improvements
+
+- _(tsdown)_ handle bundled dependencies in unbundle mode ([cc75461](https://github.com/adamhl8/configs/commit/cc75461c8da523984e9ec72a89fa620329d9b68d) by @adamhl8)
+
 ## [4.2.0](https://github.com/adamhl8/configs/compare/v4.1.7..v4.2.0) - 2026-11-25
 
 ### 🚀 Features
