@@ -1,6 +1,7 @@
 import type { UserConfig } from "tsdown"
 import type { SetRequired } from "type-fest"
 
+import { vendorBundledDependencies } from "#configs/tsdown/vendor-bundled-dependencies.ts"
 import type { MergeConfigFn } from "#merge-config.ts"
 import { createMergeConfigFn } from "#merge-config.ts"
 
@@ -22,6 +23,7 @@ const baseConfig = {
   deps: {
     neverBundle: ["bun"],
   },
+  plugins: [vendorBundledDependencies],
   attw: {
     level: "error",
     profile: "esm-only",

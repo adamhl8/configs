@@ -13,5 +13,6 @@ it("makes a tracked temp dir", async () => {
   await Promise.all(files.map(async (file) => bun.write(file, "")))
 
   expect(existsSync(dir)).toBe(true)
+
   console.log(`TEMP_DIR=${dir}`)
 }, 30_000)

@@ -198,6 +198,8 @@ export default defineConfig(config)
 
 The base builds `src/index.ts` as an unbundled ESM library with sourcemaps and type declarations, and checks the package with `attw` and `publint`. Any warning fails the build. `platform` is required.
 
+A dependency the build bundles (any devDependency the code imports) is written under `dist/vendor/` instead of `dist/node_modules/`. Unbundle mode keeps each module's source path, and `bun pm pack` drops every `node_modules` dir, even one that `files` lists.
+
 `tsdownBundleConfig` is also exported for single-file bundles that aren't published libraries: everything is bundled, with no type declarations or publish checks. `tsdownBinConfig` builds `package.json` bin executables: the same bundle for node, with an extensionless output file.
 
 ### commitlint

@@ -34,6 +34,7 @@ describe("createMergeConfigFn", () => {
 
   test("a replace-config array replaces only its key", () => {
     const result = mergeFn({}, { list: ["x"] })
+
     expect(result).toEqual({ name: "base", list: ["x"], nested: { arr: [1, 2], flag: true }, mixed: ["m"] })
   })
 
@@ -43,6 +44,7 @@ describe("createMergeConfigFn", () => {
 
   test("a nested replace-config array preserves siblings", () => {
     const result = mergeFn({}, { nested: { arr: [9] } })
+
     expect(result.nested).toEqual({ arr: [9], flag: true })
   })
 
@@ -52,6 +54,7 @@ describe("createMergeConfigFn", () => {
 
   test("non-array values in the replace config merge like normal", () => {
     const result = mergeFn({}, { name: "two", nested: { flag: false } })
+
     expect(result.name).toBe("two")
     expect(result.nested).toEqual({ arr: [1, 2], flag: false })
   })
@@ -62,6 +65,7 @@ describe("createMergeConfigFn", () => {
 
   test("replace-config arrays are used wholesale, elements are not merged", () => {
     const result = mergeFn({ listOfObjs: [{ xs: ["a"] }] }, { listOfObjs: [{ xs: ["x"] }] })
+
     expect(result.listOfObjs).toEqual([{ xs: ["x"] }])
   })
 
@@ -72,13 +76,17 @@ describe("createMergeConfigFn", () => {
   test("non-plain user values are cloned, not aliased", () => {
     const map = new Map<string, string>([["k", "v"]])
     const result = mergeFn({ map })
+
     expect(result.map).not.toBe(map)
+
     result.map.set("k2", "v2")
+
     expect(map.has("k2")).toBeFalse()
   })
 
   test("symbol-keyed properties in user configs are dropped", () => {
     const result = mergeFn({ nested: { flag: false, [metaTag]: "meta" } })
+
     expect(Object.getOwnPropertySymbols(result.nested)).toEqual([])
     expect(result.nested.arr).toEqual([1, 2])
   })
@@ -96,6 +104,7 @@ describe("createMergeConfigFn", () => {
       writable: true,
     })
     const result = mergeFn({ nested })
+
     expect(Object.hasOwn(result.nested, "polluted")).toBeFalse()
     expect("polluted" in {}).toBeFalse()
   })
@@ -103,11 +112,13 @@ describe("createMergeConfigFn", () => {
   test("the result does not alias replace-config arrays", () => {
     const arr = ["x"]
     const result = mergeFn({}, { list: arr })
+
     expect(result.list).not.toBe(arr)
   })
 
   test("no-arg call returns a clone of the base config", () => {
     const result = mergeFn()
+
     expect(result).toEqual(baseConfig)
     expect(result.list).not.toBe(baseConfig.list)
   })
@@ -116,6 +127,7 @@ describe("createMergeConfigFn", () => {
     const userConfig = { list: ["x"], nested: { arr: [9] } }
     const replaceConfig = { extra: ["e"], nested: { arr: [7] } }
     mergeFn(userConfig, replaceConfig)
+
     expect(userConfig).toEqual({ list: ["x"], nested: { arr: [9] } })
     expect(replaceConfig).toEqual({ extra: ["e"], nested: { arr: [7] } })
     expect(baseConfig).toEqual({
@@ -146,12 +158,14 @@ const argsMergeFn = createArgsMergeConfigFn<TestConfig, ReturnType<typeof create
 describe("createArgsMergeConfigFn", () => {
   test("the args pick the base config", () => {
     const configFn = argsMergeFn({ list: ["x"] })
+
     expect(configFn({ strict: true }).list).toEqual(["a", "strict", "x"])
     expect(configFn({}).list).toEqual(["a", "x"])
   })
 
   test("a replace config merges into the base config the args build", () => {
     const result = argsMergeFn({}, { list: ["y"] })({ strict: true })
+
     expect(result).toEqual({ name: "base", list: ["y"], nested: { flag: true } })
   })
 
@@ -162,6 +176,7 @@ describe("createArgsMergeConfigFn", () => {
   test("a result does not alias the next call's result", () => {
     const configFn = argsMergeFn({ list: ["x"] })
     configFn({}).list.push("x")
+
     expect(configFn({}).list).toEqual(["a", "x"])
   })
 })
