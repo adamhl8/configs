@@ -1,3 +1,9 @@
+## [4.3.1](https://github.com/adamhl8/configs/compare/v4.3.0..v4.3.1) - 2026-12-16
+
+### ⚙️ Miscellaneous Tasks
+
+- _(deps)_ update dependencies ([8d7c517](https://github.com/adamhl8/configs/commit/8d7c517a0990ac4f6c7beee9c374f5f6bb52a0fa) by @adamhl8)
+
 ## [4.3.0](https://github.com/adamhl8/configs/compare/v4.2.0..v4.3.0) - 2026-12-03
 
 ### ✨ Improvements
