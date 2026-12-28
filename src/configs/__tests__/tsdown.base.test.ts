@@ -10,8 +10,8 @@ setDefaultTimeout(60_000)
 
 const BUNDLED_DEPENDENCY = path.join(import.meta.dir, "fixtures/bundled-dependency")
 const CONSUMER = path.join(import.meta.dir, "fixtures/consumer")
-// Any small package works here. This one is already installed, so the test doesn't need the registry.
-const DEPENDENCY_ROOT = path.resolve(import.meta.dir, "../../../node_modules/ts-explicit-errors")
+// Any small package works here. This one is already a dependency, so the test doesn't need the registry.
+const DEPENDENCY_ROOT = path.resolve(import.meta.dir, "../../../node_modules/verkit")
 
 describe("tsdownConfig", () => {
   // `bun pm pack` drops every `node_modules` dir, so the import fails if a bundled dependency is left in one.
@@ -21,8 +21,8 @@ describe("tsdownConfig", () => {
 
     const consumer = await copyFixture(CONSUMER, { packageRoot: dir })
     const { stdout } =
-      await consumer.run`bun -e ${'import { message } from "bundled-dependency"; console.log(message)'}`
+      await consumer.run`bun -e ${'import { version } from "bundled-dependency"; console.log(version)'}`
 
-    expect(stdout).toBe("bundled")
+    expect(stdout).toBe("1.2.3")
   })
 })

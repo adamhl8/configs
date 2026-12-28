@@ -1,4 +1,4 @@
-import { type as arkenvType } from "arkenv"
+import { type as arkenvType } from "@arkenv/core"
 import type { type as arktype } from "arktype"
 
 /**
@@ -27,6 +27,8 @@ export function requireWhen(when: boolean, type: unknown, ...rest: [unknown?]): 
   const unset = Symbol("unset")
   return t
     .or(arkenvType.unit(unset))
+    // Describe the union as `type` alone so the sentinel stays out of error messages.
+    .describe(t.description)
     .pipe((v: unknown) => (v === unset ? fallback : v))
     .default(unset) as never
 }

@@ -403,7 +403,7 @@ export const env = parseEnv({
 })
 ```
 
-`parseEnv` is `arkenv` with friendlier failures: invalid env prints the validation message and exits instead of throwing. `requireWhen` makes a var required while its condition is true and optional otherwise. An optional third argument supplies a fallback for when the var is unset (the fallback is exempt from validation, a set value never is).
+`parseEnv` is `arkenv` from `@arkenv/core` with friendlier failures: invalid env prints the validation message and exits instead of throwing. It also treats an empty var (`PORT=`) as unset, so defaults apply. Pass `{ emptyAsUndefined: false }` as the second argument to keep empty strings. `requireWhen` makes a var required while its condition is true and optional otherwise. An optional third argument supplies a fallback for when the var is unset (the fallback is exempt from validation, a set value never is).
 
 ### test
 

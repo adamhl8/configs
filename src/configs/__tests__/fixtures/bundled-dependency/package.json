@@ -12,6 +12,6 @@
     }
   },
   "devDependencies": {
-    "ts-explicit-errors": "^5.0.1"
+    "verkit": "^0.5.0"
   }
 }
