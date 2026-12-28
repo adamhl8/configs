@@ -28,6 +28,6 @@ export function requireWhen(when: boolean, type: unknown, ...rest: [unknown?]): 
   return t
     .or(arkenvType.unit(unset))
     .pipe((v: unknown) => (v === unset ? fallback : v))
-    .default(unset as never) as never
+    .default(unset) as never
 }
 /* oxlint-enable typescript/no-unsafe-type-assertion - limit the exemption to `requireWhen` */

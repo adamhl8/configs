@@ -46,7 +46,7 @@ export const prepare = task(async ({ sh }) => {
 let reportDependencyChanges: (() => Promise<void>) | undefined
 
 export const bumpDeps = task(
-  { args: { report: { short: "r", desc: "Ask Claude Code to report what the changes mean for the project" } } },
+  { args: { report: { short: "r", desc: "Ask Pi to report what the changes mean for the project" } } },
   async ({ sh }) => {
     await sh`bunx npm-check-updates --upgrade --format group`
     await sh`rm -f bun.lock`

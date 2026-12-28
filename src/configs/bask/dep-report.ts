@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 import { fileURLToPath } from "node:url"
 
-import bun, { $, which } from "bun"
+import bun, { $, randomUUIDv7, which } from "bun"
 import { isPlainObject } from "es-toolkit/predicate"
 import { difference, findMinimumForRange, tryParseRange } from "verkit"
 
@@ -57,17 +57,10 @@ const renderMarkdown = (markdown: string) =>
     })
     .trimEnd()
 
-interface ClaudeResult {
-  is_error: boolean
-  result: string
-  session_id: string
-  total_cost_usd?: number
-}
-
 /**
- * Snapshots the project's dependency ranges and loads the prompt. Returns a function that asks Claude Code to research
- * the ranges that changed since the snapshot and prints its report. That function skips the report when nothing changed
- * or `claude` isn't installed.
+ * Snapshots the project's dependency ranges and loads the prompt. Returns a function that asks Pi to research the
+ * ranges that changed since the snapshot and prints its report. That function skips the report when nothing changed or
+ * `pi` isn't installed.
  */
 export const prepareDependencyReport = async () => {
   const rangesBefore = readDependencyRanges()
@@ -77,33 +70,32 @@ export const prepareDependencyReport = async () => {
   return async () => {
     const changes = listRangeChanges(rangesBefore, readDependencyRanges())
     if (changes.length === 0) return
-    if (!which("claude")) {
-      console.log("\nSkipping the dependency report because `claude` isn't installed.")
+    if (!which("pi")) {
+      console.log("\nSkipping the dependency report because `pi` isn't installed.")
       return
     }
 
-    console.log("\nAsking Claude to review the dependency changes. This takes a few minutes.")
+    console.log("\nAsking Pi to review the dependency changes. This takes a few minutes.")
     const prompt = `${instructions}\n${changes.join("\n")}\n`
 
-    // Use `auto` because the research runs commands that an allowlist can't predict.
+    // Choose the session's ID because `pi -p` prints only the report.
+    const sessionId = randomUUIDv7()
     // Deny the file tools because the report must not change the project.
+    // Deny `subagent` too because a subagent has its own file tools.
     const output =
-      await $`claude -p ${prompt} --output-format json --permission-mode auto --disallowedTools Edit,Write,NotebookEdit --name ${"bump-deps report"}`
+      await $`pi -p --session-id ${sessionId} --name ${"bump-deps report"} --exclude-tools edit,write,subagent ${prompt}`
         .nothrow()
         .quiet()
 
     // Report a failure without throwing because the dependencies are already bumped.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion - trust the shape that `claude --output-format json` prints
-    const parsed = output.exitCode === 0 ? (output.json() as ClaudeResult) : undefined
-    if (!parsed || parsed.is_error) {
+    if (output.exitCode !== 0) {
       console.log(`\nThe dependency report failed:\n${output.stderr.toString() || output.stdout.toString()}`)
       return
     }
 
     // Render the rules on their own so an unclosed code fence in the report can't swallow them.
     const rule = renderMarkdown("---")
-    console.log(`\n${rule}\n\n${renderMarkdown(parsed.result)}\n\n${rule}`)
-    const cost = parsed.total_cost_usd === undefined ? "" : ` (cost: $${parsed.total_cost_usd.toFixed(2)})`
-    console.log(`\nFollow up with: claude --resume ${parsed.session_id}${cost}`)
+    console.log(`\n${rule}\n\n${renderMarkdown(output.text())}\n\n${rule}`)
+    console.log(`\nFollow up with: pi --session ${sessionId}`)
   }
 }

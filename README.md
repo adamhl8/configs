@@ -295,7 +295,7 @@ The tasks skip the steps a project doesn't need, so projects can use them as-is:
 - `bundle` runs `tsdown` only when the project has a `tsdown.config.ts`.
 - `tofu-check` and `tofu init` run only outside CI, in a project with a root `.tofu` file, on a machine with the `adamhl8` AWS profile.
 - `prepare` skips `lefthook install` in CI, so commits made by the workflows don't run the hooks.
-- `bump-deps -r` runs the [dependency report](#dependency-report) only when a range changed by more than a patch, on a machine with `claude` installed.
+- `bump-deps -r` runs the [dependency report](#dependency-report) only when a range changed by more than a patch, on a machine with `pi` installed.
 
 tailwint runs on `.astro` files because oxlint can't see Astro markup. It only checks and never fixes, because tailwint resolves a class conflict by deleting a class by position, not by which one wins. Projects with `.astro` files install it:
 
@@ -336,9 +336,9 @@ The `prepare` script and task `sh` calls run local bins by their bare name, beca
 
 ### Dependency report
 
-With `-r`/`--report` (`bunx bask bump-deps -r`), `bump-deps` runs Claude Code headless (`claude -p`) on the ranges that changed, after it reinstalls. It skips patch-only bumps of 1.0+ packages, but keeps 0.x patch bumps, because those can add features or break things. Claude reads the release notes, compares rule lists and config schemas between versions, and runs the project's checks. It prints a report of what needs action, what's worth knowing, and what needs nothing. The last line is a `claude --resume` command to pick up that session and act on the report, along with what the run cost.
+With `-r`/`--report` (`bunx bask bump-deps -r`), `bump-deps` runs [Pi](https://pi.dev) without its interface (`pi -p`) on the ranges that changed, after it reinstalls. It skips patch-only bumps of 1.0+ packages, but keeps 0.x patch bumps, because those can add features or break things. Pi reads the release notes, compares rule lists and config schemas between versions, and runs the project's checks. It prints a report of what needs action, what's worth knowing, and what needs nothing. The last line is a `pi --session` command to pick up that session and act on the report.
 
-The run uses `auto` permission mode with the file-editing tools denied, and the prompt tells Claude not to change the project. The report runs before a project's own `bumpDeps.after` hooks. The prompt lives in `src/configs/bask/dep-report-prompt.md`.
+The run has the file-editing and subagent tools turned off, and the prompt tells Pi not to change the project. It can still run shell commands. The report runs before a project's own `bumpDeps.after` hooks. The prompt lives in `src/configs/bask/dep-report-prompt.md`.
 
 ## Synced files
 
