@@ -24,7 +24,7 @@
         "verkit": "^0.5.0",
       },
       "devDependencies": {
-        "@adamhl8/bask": "^0.9.0",
+        "@adamhl8/bask": "^0.10.0",
         "@adamhl8/configs": "file:.",
         "@arethetypeswrong/core": "^0.18.5",
         "@commitlint/cli": "^21.3.0",
@@ -36,12 +36,12 @@
         "oxlint-tsgolint": "^7.1.2000",
         "publint": "^0.3.25",
         "release-it": "^21.3.0",
-        "release-it-git-cliff": "^0.2.1",
+        "release-it-git-cliff": "^0.3.0",
         "tsdown": "^0.23.13",
         "typescript": "7.1.2",
       },
       "peerDependencies": {
-        "@adamhl8/bask": ">=0.9",
+        "@adamhl8/bask": ">=0.10",
         "@arethetypeswrong/core": ">=0.18",
         "@commitlint/cli": ">=21.3",
         "@commitlint/config-conventional": ">=21.3",
@@ -53,7 +53,7 @@
         "oxlint-tsgolint": ">=7.1.2000",
         "publint": ">=0.3",
         "release-it": ">=21.3",
-        "release-it-git-cliff": ">=0.2",
+        "release-it-git-cliff": ">=0.3",
         "tailwint": ">=1.1",
         "tsdown": ">=0.23.13",
         "typescript": "^7.1.2",
@@ -70,7 +70,7 @@
     },
   },
   "packages": {
-    "@adamhl8/bask": ["@adamhl8/bask@0.9.0", "", { "dependencies": { "@optique/core": "^1.3.7", "ts-explicit-errors": "^5.0.1" }, "bin": { "bask": "dist/cli.js" } }, "sha512-re9t5x/4z+TKbV4FzVq7SWAtMkB2QpA3WqWOd5LQ6oEwpT5A+lc1PPMs+Nsy2i21lVtx+a0iWO9J/qxV9uCdHA=="],
+    "@adamhl8/bask": ["@adamhl8/bask@0.10.0", "", { "dependencies": { "@optique/core": "^1.4.0", "ts-explicit-errors": "^5.0.1" }, "bin": { "bask": "dist/cli.js" } }, "sha512-5gKkKRNauJLffD2wiItI7h+fTJLYi8+Cx3gkR04W3VKKezOZgSyLOl1VdYSh144pA9iYiHnbnjJxd5o7r3/Jvw=="],
 
     "@adamhl8/configs": ["@adamhl8/configs@root:", { "bin": { "adamhl8-bunfig": "./dist/adamhl8-bunfig/index", "adamhl8-gitignore": "./dist/adamhl8-gitignore/index", "adamhl8-tsconfig": "./dist/adamhl8-tsconfig/index" } }],
 
@@ -846,7 +846,7 @@
 
     "js-yaml": ["js-yaml@3.15.3", "", { "dependencies": { "argparse": "^1.0.7", "esprima": "^4.0.0" }, "bin": { "js-yaml": "bin/js-yaml.js" } }, "sha512-QsPdBRWuIiRWy9ig+QjZEKaDTc89F1q8fvfiT2ZKPEm0iZbIxsL3zeivFQY0qyGNIartbFz2UEm8RGgMU5mVBQ=="],
 
-    "jsdoc-type-pratt-parser": ["jsdoc-type-pratt-parser@9.5.2", "", { "dependencies": { "@types/estree": "^1.0.9" } }, "sha512-8bnMkKPh8JTZtfDj6T5Asv9YkcQEN9382R9p1mAwxDHcO8VcX96VE2jVYVunX6fA2YNbNwssQsFpdVprejYvqA=="],
+    "jsdoc-type-pratt-parser": ["jsdoc-type-pratt-parser@9.5.4", "", { "dependencies": { "@types/estree": "^1.0.9" } }, "sha512-oOSPvp8Qb2f6+JaEROO8gzXCDVbKeiTomuHpFlh9t+e+cpzE23Rbvn8WaKHN17CeUINLmmx6JUogdK3Dq5FwxQ=="],
 
     "json-parse-even-better-errors": ["json-parse-even-better-errors@2.3.1", "", {}, "sha512-xyFwyhro/JEof6Ghe2iz2NcXoj2sloNsWr/XsERDK/oiPCfaNhl5ONfp+jQdAZRQQ0IJWNzH9zIZF7li91kh2w=="],
 
@@ -920,7 +920,7 @@
 
     "macos-release": ["macos-release@3.5.1", "", {}, "sha512-Lci/1in+elqZ589PXnfP/iwZXpwQifTM94WJRQwG2tZSdfY7NfB/aUaTARHrohWCgHlXoabeaeXRDOnF5X9JQw=="],
 
-    "magic-string": ["magic-string@1.5.3", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w=="],
+    "magic-string": ["magic-string@1.5.4", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw=="],
 
     "markdown-link": ["markdown-link@0.1.1", "", {}, "sha512-TurLymbyLyo+kAUUAV9ggR9EPcDjP/ctlv9QAFiqUH7c+t6FlsbivPo9OKTU8xdOx9oNd2drW/Fi5RRElQbUqA=="],
 
@@ -1040,7 +1040,7 @@
 
     "quansync": ["quansync@1.0.0", "", {}, "sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA=="],
 
-    "quickjs-wasi": ["quickjs-wasi@3.11.0", "", {}, "sha512-LGEyQtRQvE9d0gJAoQaHnuh3jIPjbosgkexFuJVqN4Yj5yNtRyIHGnTiifnXL0IIGMu9Ejf3dcO9CNPFIs1YlQ=="],
+    "quickjs-wasi": ["quickjs-wasi@3.11.1", "", {}, "sha512-HyJrexkSUl4LaMswMJC4tX1uNvr0KVbpNL7p3MDdbvwrkPmEJYbXW0SYpCgfEacEurvWBM95kzNe51SU42fe9A=="],
 
     "randomatic": ["randomatic@3.1.1", "", { "dependencies": { "is-number": "^4.0.0", "kind-of": "^6.0.0", "math-random": "^1.0.1" } }, "sha512-TuDE5KxZ0J461RVjrJZCJc+J+zCkTb1MbH9AQUq68sMhOMcy9jLcb3BrZKgp9q9Ncltdg4QVqWrH02W2EFFVYw=="],
 
@@ -1056,7 +1056,7 @@
 
     "release-it": ["release-it@21.3.0", "", { "dependencies": { "@inquirer/prompts": "8.8.2", "@octokit/rest": "22.0.1", "@phun-ky/typeof": "2.0.3", "async-retry": "1.3.3", "c12": "3.3.4", "ci-info": "^4.5.0", "defu": "^6.1.7", "eta": "4.6.1", "git-url-parse": "16.1.1", "issue-parser": "7.0.2", "lodash.merge": "4.6.2", "mime-types": "3.0.2", "new-github-release-url": "2.0.0", "open": "11.0.4", "ora": "9.4.1", "os-name": "7.0.1", "proxy-agent": "8.0.3", "tinyglobby": "0.2.17", "undici": "7.30.2", "url-join": "6.0.0", "verkit": "0.5.0", "wildcard-match": "5.1.6" }, "bin": { "release-it": "bin/release-it.js" } }, "sha512-VxZgLND3X79Hdwpf7IOayKJJO7QYEAcxdFoi3cLeG5x3gLSf6V/wh8XGmg3TQp0eBsBI94uwNmp46svSHFl52g=="],
 
-    "release-it-git-cliff": ["release-it-git-cliff@0.2.1", "", { "dependencies": { "verkit": "^0.5.0" }, "peerDependencies": { "release-it": "^21.1.0" } }, "sha512-WKvIBCZBaKt8JRgtYPgTg1uMOCgkwV83swQoLrSSMjNGiBMLtVqtaHv3kEKl43mKyKnZQnTR8mEmvZDqi+qpKg=="],
+    "release-it-git-cliff": ["release-it-git-cliff@0.3.0", "", { "dependencies": { "verkit": "^0.5.0" }, "peerDependencies": { "release-it": "^21.1.0" } }, "sha512-cvPWrDSerwV8jBN+cIshCbcvYGe7V9Y4eUboybDdQRvoL1xA8pO6gnT7xiyxrAOmvUkzkvTTXMJXputNNI2Gkg=="],
 
     "remarkable": ["remarkable@1.7.4", "", { "dependencies": { "argparse": "^1.0.10", "autolinker": "~0.28.0" }, "bin": { "remarkable": "./bin/remarkable.js" } }, "sha512-e6NKUXgX95whv7IgddywbeN/ItCkWbISmc2DiqHJb0wTrqZIexqdco5b8Z3XZoo/48IdNVKM9ZCvTPJ4F5uvhg=="],
 

@@ -614,6 +614,6 @@ The `prepare` task runs `tofu init -upgrade`, and the `tofu-check` task (which `
 
 bun links a dependency's `package.json` bin executables into the local `node_modules/.bin`, but not the bins of the package being developed itself. This repo depends on itself (`"@adamhl8/configs": "file:."`) so that its own bins can be run directly, e.g. `adamhl8-bunfig` instead of `src/adamhl8-bunfig/index.ts`. That's also why this repo's `bask.ts` runs `bundle` before the `prepare` task: the bins point at `dist/`, so those builds need to be available.
 
-With bun's `isolated` linker, the self-dependency is a copy made at install time. After adding or moving an export, run `bun install --force` to refresh the copy, or type checks of code that imports the new export fail.
+The self-dependency is a symlink to the repo root, so it always has the current `dist/`. After adding or moving an export, run `bunx bask bundle`, or type checks of code that imports the new export fail. This needs bun 1.4.4 or later, because older versions make a copy at install time with the `isolated` linker.
 
 `bun.lock` records this repo's bins on the self-dependency's entry, and `bun install` doesn't update an existing entry. After adding a bin, add it to that entry by hand, or `bun install` fails in the `prepare` task with `Script not found`. Running `rm bun.lock && bun install` also updates the entry, but it can pick up newer dependency versions.
