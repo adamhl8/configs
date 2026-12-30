@@ -11,7 +11,7 @@ import { rules as directiveCommentsPluginRules } from "oxlint-plugin-directive-c
 import tailwindcssPlugin from "oxlint-tailwindcss"
 
 import { createMergeConfigFn } from "#merge-config.ts"
-import { readProjectPackageJson, resolvePackagePath, resolveProjectTailwind } from "#utils.ts"
+import { readPackageJson, resolvePackagePath, resolveProjectTailwind } from "#utils.ts"
 
 /** Sets every rule in a JS plugin to `severity`, because `categories` doesn't apply to JS plugins. */
 const setAllPluginRules = (name: string, rules: Record<string, unknown>, severity: "error" | "off") =>
@@ -31,7 +31,7 @@ interface PluginPart extends Omit<OxlintConfig, "jsPlugins" | "overrides" | "rul
   pluginRules: Record<string, unknown> | undefined
 }
 
-const { dependencies, engines } = readProjectPackageJson()
+const { dependencies, engines } = readPackageJson()
 const tailwindStylesheet = resolveProjectTailwind()
 
 // Key each part by the rule namespace its plugin registers.
@@ -39,9 +39,9 @@ const plugins: Record<string, PluginPart> = {
   bunisms: {
     overrides: [
       {
-        excludeFiles: ["src/**/__tests__/**", "src/**/*.test.{ts,tsx}", "src/**/test-setup.ts", "src/**/test-utils.ts"],
+        excludeFiles: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/test-setup.ts", "**/test-utils.ts"],
         // Turn off Bun suggestions in Node runtime code. Tests and tooling still run on Bun.
-        files: engines.has("node") ? ["src/**"] : [],
+        files: engines.has("node") ? ["**/src/**"] : [],
         rules: setAllPluginRules("bunisms", bunismsPlugin.rules, "off"),
       },
     ],

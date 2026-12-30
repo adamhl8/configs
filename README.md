@@ -117,7 +117,7 @@ The second config works at any depth: only the arrays you provide are replaced, 
 }
 ```
 
-The base tsconfig adds stricter checks like `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`, with no emit and bundler module resolution. It sets `types: ["bun"]`, so the project needs `@types/bun` installed.
+The base tsconfig adds stricter checks like `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`, with no emit and bundler module resolution. It sets `types: ["bun"]`, so the project needs `@types/bun` installed. It leaves out every `dist/`. A project's own `exclude` replaces that instead of adding to it.
 
 The base sets `declaration: true` so `tsc` fails on an export whose type can't be named. tsdown doesn't catch this: with Bun's isolated linker, it silently publishes that export as `any`.
 
@@ -160,7 +160,7 @@ The base turns on every rule category as an error, with type-aware linting and t
 
 package-boundaries needs no override for tests. Its rules leave test code out themselves: test files, and anything in a `__tests__` folder.
 
-The plugins are loaded from `@adamhl8/configs`'s own dependencies, so the project doesn't install them. In a project whose `package.json` has `engines.node`, the bunisms rules are off in `src/` (except in tests), because that code runs on Node.
+The plugins are loaded from `@adamhl8/configs`'s own dependencies, so the project doesn't install them. In a project whose `package.json` has `engines.node`, the bunisms rules are off in every `src/` (except in tests), because that code runs on Node.
 
 oxlint-tailwindcss runs every rule except `enforce-sort-order` and `enforce-consistent-line-wrapping` (oxfmt handles these), `enforce-logical` (it conflicts with `enforce-physical`), and `max-class-count`. It reads the design system from the same stylesheet oxfmt sorts against. If that's the wrong file, set `settings: { tailwindcss: { entryPoint: "path/to/global.css" } }`, alongside the oxfmt `sortTailwindcss` override.
 
@@ -183,6 +183,20 @@ The base leaves `fixtures` and `fixture` dirs out of the analysis, at any depth.
 - `knip --production` leaves out tests and devDependencies. It reports an export that only tests use, unless its own module uses it too, so a test can still import it from that module. It reports a package in `dependencies` that only tests import, because that belongs in `devDependencies`. It also leaves `__tests__` dirs out, and skips binaries, because dev tools come from devDependencies.
 
 The production run starts from the entries marked with a trailing `!`. The base tsconfig's `outDir` lets knip map the `dist/` files in `package.json`'s `main`, `bin`, and `exports` back to `src/`, so those count without any marking. knip's default entries (`index`, `cli`, and `main`, at the root or in `src/`) are marked too. A project's own top-level `entry` replaces knip's default entries. So mark each runtime entry the project lists, like `entry: ["src/server.ts!"]`. An entry without the `!`, like a script or a test that runs by path, counts only in the plain run.
+
+In a monorepo, the base covers the root and every package. This needs `workspaces` in the root `package.json` to be a plain list of patterns, like `["packages/*"]`. knip ignores a top-level `entry` or `project` in a monorepo, so put a project's own under the same pattern:
+
+```ts
+const config = knipConfig({
+  workspaces: {
+    "packages/*": { entry: ["src/index.ts!", "src/server.ts!"] },
+  },
+})
+```
+
+- This keeps the base's `project`, but the `entry` replaces knip's default entries in every package that matches. So list `src/index.ts!` too.
+- Settings for a single package, like `"packages/lib"`, replace the ones from `"packages/*"` for that package, so they have to repeat the base's `project`.
+- knip can only map a package's `dist/` files back to `src/` if the package has its own `tsconfig.json`. A package needs one when its `exports` or `bin` point at a `dist/` file that isn't built from a default entry. It only has to contain `{ "extends": "../../tsconfig.json" }`. This also removes the "Package entry file not found" hint that knip gives for any `dist/` file in `exports` until the package is built.
 
 ### tsdown
 
@@ -382,6 +396,8 @@ A tsconfig can't branch on the project, so the right base config is synced into 
 - `@adamhl8/configs/tsconfig/no-dts` otherwise
 
 A package that publishes types has to declare them for this to work. TypeScript also finds a `.d.ts` next to its `.js` without one, but this sync would then turn off the `declaration` check that protects those types.
+
+In a monorepo, the sync checks the root and every package, and one that declares types is enough. This needs `workspaces` in the root `package.json` to be a plain list of patterns, like `["packages/*"]`. The root's `tsconfig.json` covers the whole repo, so `tsc` then checks the declarations of the other packages too.
 
 Only the `extends` value changes, so comments, formatting, and other options are left untouched. To opt out, extend anything other than these two configs, or set `declaration` in the project's own `compilerOptions`. The sync can also be run manually by running `adamhl8-tsconfig`.
 

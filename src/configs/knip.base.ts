@@ -2,6 +2,7 @@ import type { KnipConfig, KnipConfiguration } from "knip"
 
 import type { ArgsMergeConfigFn } from "#merge-config.ts"
 import { createArgsMergeConfigFn } from "#merge-config.ts"
+import { readPackageJson } from "#utils.ts"
 
 type KnipCliArgs = Parameters<Extract<KnipConfig, (...args: never[]) => unknown>>[0]
 
@@ -12,17 +13,37 @@ type KnipCliArgs = Parameters<Extract<KnipConfig, (...args: never[]) => unknown>
 // oxlint-disable-next-line typescript/no-empty-interface, typescript/no-empty-object-type - name knip's CLI args so a hover shows the name, not every option
 export interface KnipArgs extends KnipCliArgs {}
 
+// Mark `**/*` with `!`, because `knip --production` only reads marked patterns.
+// Mark the `__tests__` exclusion too, so it applies only to the production run.
+// Exclude fixtures with negated `project` globs because knip hints to remove an `ignore` glob that hides nothing.
+const PROJECT_PATTERNS = ["**/*!", "!**/__tests__/**!", "!**/fixtures/**", "!**/fixture/**"]
+
+// The settings that are different in a monorepo.
+// Their types are plain, because a project's `knip.ts` can't emit declarations with knip's own.
+interface ProjectConfig {
+  project?: string[]
+  workspaces?: Record<string, { project: string[] }>
+}
+
+/** Sets `project` for the root and every package in a monorepo, because a top-level one never reaches the packages. */
+const createProjectConfig = (): ProjectConfig => {
+  const { workspaces } = readPackageJson()
+  if (workspaces.length === 0) return { project: PROJECT_PATTERNS }
+
+  const workspaceConfigs = Object.fromEntries(
+    [".", ...workspaces].map((workspace) => [workspace, { project: PROJECT_PATTERNS }]),
+  )
+  return { workspaces: workspaceConfigs }
+}
+
 /** Builds the base config for one knip run. `knip --production` leaves out tests and devDependencies. */
 const createBaseConfig = ({ production }: KnipArgs) => {
   const isProduction = production === true
   return {
-    // Mark `**/*` with `!`, because `knip --production` only reads marked patterns.
-    // Mark the `__tests__` exclusion too, so it applies only to the production run.
-    // Exclude fixtures with negated `project` globs because knip hints to remove an `ignore` glob that hides nothing.
-    project: ["**/*!", "!**/__tests__/**!", "!**/fixtures/**", "!**/fixture/**"],
+    ...createProjectConfig(),
     bun: {
       // List `bask.ts` because bask loads it by path and nothing imports it.
-      // Add it here because a top-level `entry` replaces knip's default entries.
+      // Add it here because a top-level `entry` replaces knip's default entries, and knip ignores one in a monorepo.
       entry: ["**/*.test.ts", "bask.ts"],
     },
     // Keep an export that its own module uses, so a test can import it from that module.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "include": ["${configDir}/**/*", "${configDir}/**/.*/**/*"],
-  "exclude": ["${configDir}/dist/"],
+  "exclude": ["${configDir}/**/dist/"],
   "compilerOptions": {
     "types": ["bun"],
     "lib": ["ESNext"],

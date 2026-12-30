@@ -20,6 +20,9 @@ export const resolvePackagePath = (specifier: string) => fileURLToPath(import.me
 
 const keysOf = (value: unknown) => (isPlainObject(value) ? Object.keys(value) : [])
 
+const stringsOf = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
+
 const DECLARATION_FILE = /\.d\.[cm]?ts$/v
 
 /** Checks an `exports` value, at any depth, for a `types` condition or a path to a declaration file. */
@@ -31,19 +34,34 @@ const exportsDeclareTypes = (value: unknown): boolean => {
 }
 
 /**
- * Reads the project's `package.json` fields that the base configs branch on. `dependencies` merges the regular, dev,
- * and peer dependency names. `publishesTypes` is true when the `package.json` declares types.
+ * Reads the fields that the base configs branch on from the `package.json` in `dir`. `dependencies` merges the regular,
+ * dev, and peer dependency names. `publishesTypes` is true when the `package.json` declares types. `workspaces` holds a
+ * monorepo's package patterns, and is empty in a normal repo.
  */
-export const readProjectPackageJson = () => {
-  const packageJson: unknown = existsSync("package.json") ? JSON.parse(readFileSync("package.json", "utf8")) : {}
+export const readPackageJson = (dir = ".") => {
+  const file = path.join(dir, "package.json")
+  const packageJson: unknown = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
   const fields = isPlainObject(packageJson) ? packageJson : {}
 
   const dependencyFields = ["dependencies", "devDependencies", "peerDependencies"]
   const dependencies = new Set(dependencyFields.flatMap((field) => keysOf(fields[field])))
   const engines = new Set(keysOf(fields["engines"]))
   const publishesTypes = "types" in fields || "typings" in fields || exportsDeclareTypes(fields["exports"])
+  const workspaces = stringsOf(fields["workspaces"])
 
-  return { dependencies, engines, publishesTypes }
+  return { dependencies, engines, publishesTypes, workspaces }
+}
+
+const globFiles = (patterns: string[]) =>
+  globSync(patterns, {
+    exclude: (filePath) => ["node_modules", ".git"].includes(path.basename(filePath)),
+  }).toSorted()
+
+/** Lists the folders of a monorepo's packages, relative to its root. Returns an empty list in a normal repo. */
+export const listPackageDirs = () => {
+  const { workspaces } = readPackageJson()
+  const packageJsonFiles = globFiles(workspaces.map((pattern) => path.join(pattern, "package.json")))
+  return packageJsonFiles.map((file) => path.dirname(file))
 }
 
 // Match entry stylesheets the same way `@tailwindcss/language-server` does.
@@ -54,12 +72,9 @@ const TAILWIND_IMPORT = /@import\s*["']tailwindcss(?:\/[^"']+)?["']/v
  * Tailwind. The stylesheet is the first CSS file, in sorted order, that imports `tailwindcss`.
  */
 export const resolveProjectTailwind = () => {
-  const { dependencies } = readProjectPackageJson()
+  const { dependencies } = readPackageJson()
   if (!dependencies.has("tailwindcss")) return false
 
-  const stylesheets = globSync("**/*.{css,scss,sass,less,pcss}", {
-    exclude: (filePath) => ["node_modules", ".git"].includes(path.basename(filePath)),
-  }).toSorted()
-
+  const stylesheets = globFiles(["**/*.{css,scss,sass,less,pcss}"])
   return stylesheets.find((file) => TAILWIND_IMPORT.test(readFileSync(file, "utf8"))) ?? false
 }
