@@ -2,7 +2,7 @@
 
 import bun from "bun"
 
-import { configFilePath } from "#utils.ts"
+import { configFilePath } from "#utils/paths.ts"
 
 const GITIGNORE_BASE_PATH = configFilePath("gitignore.base")
 const END_MARKER =

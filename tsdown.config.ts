@@ -5,7 +5,7 @@ import { tsdownBinConfig, tsdownConfig } from "#configs/tsdown.base.ts"
 const config = tsdownConfig({
   entry: ["./src/configs/bask.base.ts"],
   copy: [
-    // Copy the non-TS config files because consumers and the helpers in `utils.ts` reference them by path.
+    // Copy the non-TS config files because consumers and `src/utils/paths.ts` reference them by path.
     {
       from: ["./src/configs/*", "!./src/configs/*.ts"],
       to: "./dist/configs/",

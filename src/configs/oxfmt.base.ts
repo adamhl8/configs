@@ -1,7 +1,7 @@
 import type { OxfmtConfig } from "oxfmt"
 
 import { createMergeConfigFn } from "#merge-config.ts"
-import { resolveProjectTailwind } from "#utils.ts"
+import { resolveProjectTailwind } from "#utils/tailwind.ts"
 
 const tailwindStylesheet = resolveProjectTailwind()
 

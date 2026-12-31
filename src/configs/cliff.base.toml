@@ -15,22 +15,27 @@ body = """
 {%- endmacro -%}
 
 {% if version %}\
+  {% set version_number = version | split(pat="@") | last | trim_start_matches(pat="v") %}\
   {% if previous.version %}\
-    ## [{{ version | trim_start_matches(pat="v") }}]\
+    ## [{{ version_number }}]\
        ({{ self::remote_url() }}/compare/{{ previous.version }}..{{ version }}) - {{ timestamp | date(format="%Y-%m-%d") }}
   {% else %}\
-    ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+    ## [{{ version_number }}] - {{ timestamp | date(format="%Y-%m-%d") }}
   {% endif %}\
 {% else %}\
   ## [unreleased]
 {% endif %}\
 
-{% for group, commits in commits | group_by(attribute="group") %}
-  ### {{ group | striptags | trim | upper_first }}
-  {% for commit in commits %}
-    {{ self::print_commit(commit=commit) }}
-  {% endfor %}
-{%- endfor -%}
+{% if version and not previous.version %}
+  Initial release
+{% else %}\
+  {% for group, commits in commits | group_by(attribute="group") %}
+    ### {{ group | striptags | trim | upper_first }}
+    {% for commit in commits %}
+      {{ self::print_commit(commit=commit) }}
+    {% endfor %}
+  {%- endfor -%}
+{% endif %}\
 """
 
 [git]

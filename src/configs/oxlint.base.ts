@@ -11,7 +11,9 @@ import { rules as directiveCommentsPluginRules } from "oxlint-plugin-directive-c
 import tailwindcssPlugin from "oxlint-tailwindcss"
 
 import { createMergeConfigFn } from "#merge-config.ts"
-import { readPackageJson, resolvePackagePath, resolveProjectTailwind } from "#utils.ts"
+import { readPackageJson } from "#utils/package-json.ts"
+import { resolvePackagePath } from "#utils/paths.ts"
+import { resolveProjectTailwind } from "#utils/tailwind.ts"
 
 /** Sets every rule in a JS plugin to `severity`, because `categories` doesn't apply to JS plugins. */
 const setAllPluginRules = (name: string, rules: Record<string, unknown>, severity: "error" | "off") =>

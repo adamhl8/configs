@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
+import process from "node:process"
 
 import { isPlainObject } from "es-toolkit/predicate"
 import { difference, findMinimumForRange, tryParseRange } from "verkit"
 
-import { listPackageDirs } from "#utils.ts"
+import { listPackageDirs } from "#utils/monorepo.ts"
 
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"] as const
 
@@ -57,7 +58,7 @@ export const readProjectRanges = (): ProjectRanges =>
 /** Lists the project's range changes, each once. In a monorepo, each one ends with the folders it applies to. */
 export const listProjectChanges = (before: ProjectRanges, after: ProjectRanges) => {
   const dirChanges = [...after].flatMap(([dir, ranges]) => {
-    const location = dir === "." ? "root" : dir
+    const location = path.relative(process.cwd(), dir) || "root"
     return listRangeChanges(before.get(dir) ?? new Map(), ranges).map((change) => ({ location, change }))
   })
 

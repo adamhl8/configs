@@ -5,7 +5,8 @@ import { CommandError, list, task } from "@adamhl8/bask"
 import bun, { $, Glob } from "bun"
 
 import { prepareDependencyReport } from "#configs/bask/dep-report.ts"
-import { listPackageDirs, resolveProjectTailwind } from "#utils.ts"
+import { listPackageDirs } from "#utils/monorepo.ts"
+import { resolveProjectTailwind } from "#utils/tailwind.ts"
 
 const inCi = Boolean(process.env["CI"])
 

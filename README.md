@@ -250,7 +250,9 @@ const config = releaseItConfig({ ... })
 export default config
 ```
 
-The release config registers the [`release-it-git-cliff`](https://github.com/adamhl8/release-it-git-cliff) plugin with the bundled git-cliff config (`cliff.base.toml`), so there is no per-project `cliff.toml` to write. git-cliff picks the next version from the commits, and the plugin writes `CHANGELOG.md` (formatted with `oxfmt`) and sets the release notes. A release starts by running `bunx bask build`, and runs `bunx bask bundle` again after the version bump, because tsdown inlines the `package.json` version into the bundle. The release commit is `release: v${version}`, and the tag is `v${version}`. It publishes with `bun publish --ignore-scripts`.
+The release config registers the [`release-it-git-cliff`](https://github.com/adamhl8/release-it-git-cliff) plugin with the bundled git-cliff config (`cliff.base.toml`), so there is no per-project `cliff.toml` to write. git-cliff picks the next version from the commits, and the plugin writes `CHANGELOG.md` (formatted with `oxfmt`) and sets the release notes. A project's first release says "Initial release" instead of listing its commits. A release starts by running `bunx bask build`. After the version bump, it runs `bun install --lockfile-only`, because `bun.lock` has the version of each package in a monorepo, and `bunx bask bundle` again, because tsdown inlines the `package.json` version into the bundle. The release commit includes every changed file in the repo. Its message is `release: v${version}`, and the tag is `v${version}`. It publishes with `bun publish --ignore-scripts`.
+
+In the folder of a monorepo's package, the config releases only that package. The tag is `<folder>@${version}`, like `web@0.1.0`, and the commit is `release: <folder>@${version}`. A commit counts when it changes a file in the package, or in a private package that it depends on, directly or through another private one.
 
 git-cliff must be on `PATH`, and the project needs `release-it-git-cliff` installed directly:
 

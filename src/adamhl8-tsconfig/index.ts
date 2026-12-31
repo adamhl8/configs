@@ -2,7 +2,8 @@
 
 import bun from "bun"
 
-import { listPackageDirs, readPackageJson } from "#utils.ts"
+import { listPackageDirs } from "#utils/monorepo.ts"
+import { readPackageJson } from "#utils/package-json.ts"
 
 const TSCONFIG_PATH = "tsconfig.json"
 const DTS_CONFIG = "@adamhl8/configs/tsconfig"

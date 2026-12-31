@@ -2,7 +2,7 @@ import type { KnipConfig, KnipConfiguration } from "knip"
 
 import type { ArgsMergeConfigFn } from "#merge-config.ts"
 import { createArgsMergeConfigFn } from "#merge-config.ts"
-import { readPackageJson } from "#utils.ts"
+import { readPackageJson } from "#utils/package-json.ts"
 
 type KnipCliArgs = Parameters<Extract<KnipConfig, (...args: never[]) => unknown>>[0]
 

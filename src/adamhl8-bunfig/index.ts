@@ -3,7 +3,7 @@
 import bun from "bun"
 import { merge, isPlainObject } from "es-toolkit"
 
-import { configFilePath } from "#utils.ts"
+import { configFilePath } from "#utils/paths.ts"
 
 const BUNFIG_BASE_PATH = configFilePath("bunfig.base.toml")
 const BUNFIG_PROJECT_PATH = "bunfig.toml"
