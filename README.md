@@ -292,7 +292,7 @@ Run `bunx bask` to list them along with the allowed commit types.
 
 | Task           | What it does                                                                                                                                                                                                    |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint`         | Updates the README's table of contents, runs oxlint (with fixes), oxfmt, tailwint, `tofu fmt`, `tsc`, knip, and actionlint, then `test`                                                                         |
+| `lint`         | Updates the table of contents in every README, runs oxlint (with fixes), oxfmt, tailwint, `tofu fmt`, `tsc`, knip, and actionlint, then `test`                                                                  |
 | `build`        | Runs `lint`, `bundle`, and `tofu-check`. In CI, it fails when lint fixes or formatting changed any files                                                                                                        |
 | `bundle`       | Runs `tsdown`                                                                                                                                                                                                   |
 | `test`         | Runs `bun test`, which passes when there are no tests                                                                                                                                                           |
@@ -305,10 +305,11 @@ Run `bunx bask` to list them along with the allowed commit types.
 
 The tasks skip the steps a project doesn't need, so projects can use them as-is:
 
-- `lint` runs tailwint only when the project has a Tailwind stylesheet and `.astro` files, `tofu fmt` only when it has tofu files, and actionlint only when it has `.github/workflows`. The table of contents only changes in a README with [markdown-toc](https://github.com/jonschlinkert/markdown-toc)'s `toc` and `tocstop` comment markers.
+- `lint` runs tailwint only when the project has a Tailwind stylesheet and `.astro` files, `tofu fmt` only when it has tofu files, and actionlint only when it has `.github/workflows`. It updates the table of contents in every `README.md` with [markdown-toc](https://github.com/jonschlinkert/markdown-toc)'s `toc` and `tocstop` comment markers.
 - `bundle` runs `tsdown` only when the project has a `tsdown.config.ts`.
 - `tofu-check` and `tofu init` run only outside CI, in a project with a root `.tofu` file, on a machine with the `adamhl8` AWS profile.
 - `prepare` skips `lefthook install` in CI, so commits made by the workflows don't run the hooks.
+- `bump-deps` updates the root and every package in a monorepo. This needs `workspaces` in the root `package.json` to be a plain list of patterns, like `["packages/*"]`. The root's `.ncurc` applies to every package, but can't have `workspaces: true`. Packages that depend on each other should use `workspace:*`, because a normal range can be replaced with one from npm.
 - `bump-deps -r` runs the [dependency report](#dependency-report) only when a range changed by more than a patch, on a machine with `pi` installed.
 
 tailwint runs on `.astro` files because oxlint can't see Astro markup. It only checks and never fixes, because tailwint resolves a class conflict by deleting a class by position, not by which one wins. Projects with `.astro` files install it:
@@ -350,7 +351,7 @@ The `prepare` script and task `sh` calls run local bins by their bare name, beca
 
 ### Dependency report
 
-With `-r`/`--report` (`bunx bask bump-deps -r`), `bump-deps` runs [Pi](https://pi.dev) without its interface (`pi -p`) on the ranges that changed, after it reinstalls. It skips patch-only bumps of 1.0+ packages, but keeps 0.x patch bumps, because those can add features or break things. Pi reads the release notes, compares rule lists and config schemas between versions, and runs the project's checks. It prints a report of what needs action, what's worth knowing, and what needs nothing. The last line is a `pi --session` command to pick up that session and act on the report.
+With `-r`/`--report` (`bunx bask bump-deps -r`), `bump-deps` runs [Pi](https://pi.dev) without its interface (`pi -p`) on the ranges that changed, after it reinstalls. It skips patch-only bumps of 1.0+ packages, but keeps 0.x patch bumps, because those can add features or break things. In a monorepo, a range that changed in several packages is listed once, with the packages it applies to. Pi reads the release notes, compares rule lists and config schemas between versions, and runs the project's checks. It prints a report of what needs action, what's worth knowing, and what needs nothing. The last line is a `pi --session` command to pick up that session and act on the report.
 
 The run has the file-editing and subagent tools turned off, and the prompt tells Pi not to change the project. It can still run shell commands. The report runs before a project's own `bumpDeps.after` hooks. The prompt lives in `src/configs/bask/dep-report-prompt.md`.
 

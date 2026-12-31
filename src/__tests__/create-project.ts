@@ -1,10 +1,10 @@
 import path from "node:path"
-import process from "node:process"
 
 import bun from "bun"
 
 import { createShell } from "#test-utils/shell.ts"
 import { addBinDirs } from "#test-utils/shell/bin-dirs.ts"
+import { minimalEnv } from "#test-utils/shell/env.ts"
 import { makeTempDir } from "#test-utils/temp-dir.ts"
 
 /** This repo's root. A project's config imports from its `src/`, because `@adamhl8/configs` resolves to the last build. */
@@ -15,6 +15,7 @@ export const createProject = async (files: Record<string, string>) => {
   const dir = await makeTempDir()
   await Promise.all(Object.entries(files).map(async ([file, content]) => bun.write(path.join(dir, file), content)))
 
-  const run = createShell({ cwd: dir, env: addBinDirs(ROOT, process.env) })
+  // Leave out git's variables, because in a pre-commit hook they can point git commands at this repo.
+  const run = createShell({ cwd: dir, env: addBinDirs(ROOT, minimalEnv()) })
   return { dir, run }
 }

@@ -1,4 +1,4 @@
-`bask bump-deps` just bumped this project's dependencies and reinstalled them. The changed ranges are listed at the end of this prompt.
+`bask bump-deps` just bumped this project's dependencies and reinstalled them. The changed ranges are listed at the end of this prompt. In a monorepo, each one ends with the folders of the packages it applies to, with `root` for the root `package.json`.
 
 Find anything in these updates that matters for this project, and report it. Your report prints to the terminal when the task finishes. The user can resume this session to act on it.
 

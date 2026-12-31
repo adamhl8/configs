@@ -14,7 +14,7 @@ const tsconfigFile = bun.file(TSCONFIG_PATH)
 
 if (await tsconfigFile.exists()) {
   // Check a monorepo's packages too, because the root's tsconfig covers them.
-  const publishesTypes = [".", ...listPackageDirs()].some((dir) => readPackageJson(dir).publishesTypes)
+  const publishesTypes = listPackageDirs().some((dir) => readPackageJson(dir).publishesTypes)
   const config = publishesTypes ? DTS_CONFIG : NO_DTS_CONFIG
   const current = await tsconfigFile.text()
   // Replace the text instead of parsing the file so comments, formatting, and other options survive.

@@ -57,11 +57,12 @@ const globFiles = (patterns: string[]) =>
     exclude: (filePath) => ["node_modules", ".git"].includes(path.basename(filePath)),
   }).toSorted()
 
-/** Lists the folders of a monorepo's packages, relative to its root. Returns an empty list in a normal repo. */
+/** Lists the folders of the root and of every package in a monorepo, relative to the root. The root is `"."`. */
 export const listPackageDirs = () => {
   const { workspaces } = readPackageJson()
   const packageJsonFiles = globFiles(workspaces.map((pattern) => path.join(pattern, "package.json")))
-  return packageJsonFiles.map((file) => path.dirname(file))
+  // Use a `Set`, because a pattern like `**` matches the root too.
+  return [...new Set([".", ...packageJsonFiles.map((file) => path.dirname(file))])]
 }
 
 // Match entry stylesheets the same way `@tailwindcss/language-server` does.

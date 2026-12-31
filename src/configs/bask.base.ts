@@ -1,17 +1,21 @@
 import { existsSync } from "node:fs"
+import path from "node:path"
 
 import { CommandError, list, task } from "@adamhl8/bask"
 import bun, { $, Glob } from "bun"
 
 import { prepareDependencyReport } from "#configs/bask/dep-report.ts"
-import { resolveProjectTailwind } from "#utils.ts"
+import { listPackageDirs, resolveProjectTailwind } from "#utils.ts"
 
 const inCi = Boolean(process.env["CI"])
 
-/** Lists tracked and untracked files matching the pathspecs, skipping gitignored ones. */
+/** Lists tracked and untracked files matching the pathspecs, skipping gitignored and deleted ones. */
 const lsFiles = async (pathspecs: string[]) => {
-  const output = await $`git ls-files -z --cached --others --exclude-standard -- ${pathspecs}`.quiet().text()
-  return output.split("\0").filter(Boolean)
+  // Pass `--deduplicate`, because git lists a file with a merge conflict several times.
+  const output = await $`git ls-files -z --cached --others --exclude-standard --deduplicate -- ${pathspecs}`
+    .quiet()
+    .text()
+  return output.split("\0").filter((file) => existsSync(file))
 }
 
 /** Checks that we're not in CI, the repo has a root tofu module, and the aws profile exists on this machine. */
@@ -48,9 +52,14 @@ let reportDependencyChanges: (() => Promise<void>) | undefined
 export const bumpDeps = task(
   { args: { report: { short: "r", desc: "Ask Pi to report what the changes mean for the project" } } },
   async ({ sh }) => {
-    await sh`bunx npm-check-updates --upgrade --format group`
-    await sh`rm -f bun.lock`
-    await sh`rm -rf node_modules/`
+    const packageDirs = listPackageDirs()
+    for (const dir of packageDirs) {
+      // oxlint-disable-next-line no-await-in-loop - run one at a time so the output of each package stays together
+      await sh`bunx npm-check-updates --upgrade --format group`.cwd(dir)
+    }
+    // Delete only after every bump, so a failed one leaves the install intact.
+    const nodeModulesDirs = packageDirs.map((dir) => path.join(dir, "node_modules"))
+    await sh`rm -rf bun.lock ${nodeModulesDirs}`
     await sh`bun install --no-summary --no-cache`
     await reportDependencyChanges?.()
   },
@@ -66,7 +75,9 @@ export const test = task(async ({ sh }) => {
 })
 
 export const lint = task(async ({ sh }) => {
-  await sh`markdown-toc -i --bullets - --maxdepth 3 ./README.md`
+  const readmes = await lsFiles([":(glob)**/README.md"])
+  await Promise.all(readmes.map(async (readme) => sh`markdown-toc -i --bullets - --maxdepth 3 ${readme}`))
+
   await sh`oxlint --fix --fix-suggestions --fix-dangerously`
   await sh`oxfmt`
 
