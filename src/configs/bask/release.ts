@@ -10,6 +10,8 @@ interface Release {
   dir: string
   /** Options for `release-it` that override the project's config. */
   releaseItArgs: string[]
+  /** Environment variables for `release-it`. */
+  releaseItEnv: Record<string, string>
 }
 
 interface PackageToRelease {
@@ -49,7 +51,9 @@ const toRelease = (packageToRelease: PackageToRelease): Release => {
     `${pluginOption}.tagPattern=${tagPattern}`,
     ...includePaths.map((includePath) => `${pluginOption}.includePaths=${includePath}`),
   ]
-  return { dir, releaseItArgs }
+  // Set the tag for a package's first release, because git-cliff's default has no name and doesn't match `tagPattern`.
+  const releaseItEnv = { GIT_CLIFF__BUMP__INITIAL_TAG: `${name}@0.1.0` }
+  return { dir, releaseItArgs, releaseItEnv }
 }
 
 /**
@@ -58,7 +62,7 @@ const toRelease = (packageToRelease: PackageToRelease): Release => {
  */
 export const resolveReleases = async (names: string[]): Promise<Release[]> => {
   // Pass no options for the root, so it uses the project's own config.
-  if (names.length === 0) return [{ dir: ROOT_DIR, releaseItArgs: [] }]
+  if (names.length === 0) return [{ dir: ROOT_DIR, releaseItArgs: [], releaseItEnv: {} }]
 
   const packageDirs = listPackageDirs().filter((dir) => dir !== ROOT_DIR)
   const packages = packageDirs.map((dir) => readPackageJson(dir))

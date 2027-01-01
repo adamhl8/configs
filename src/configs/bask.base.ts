@@ -133,9 +133,9 @@ export const release = task({ positionals: true }, async ({ sh, positionals }) =
 export const releaseRun = task({ hidden: true, positionals: true }, async ({ sh, positionals }) => {
   const root = process.cwd()
   const releases = await resolveReleases(positionals)
-  for (const { dir, releaseItArgs } of releases) {
+  for (const { dir, releaseItArgs, releaseItEnv } of releases) {
     // oxlint-disable-next-line no-await-in-loop - release-it commits in the repo, so two can't run at once
-    await sh`release-it --configDir ${root} ${releaseItArgs} -VV --ci`.cwd(dir)
+    await sh`release-it --configDir ${root} ${releaseItArgs} -VV --ci`.cwd(dir).env(releaseItEnv)
   }
 })
 

@@ -133,8 +133,9 @@ describe("bump-deps", () => {
   })
 })
 
-// A shell line that logs the command, the folder it runs in, and its args to `commands.log`.
-const LOG_COMMAND = 'echo "$(basename "$0") in $(basename "$PWD"): $*" >> "$(dirname "$0")/../commands.log"'
+// A shell line that logs the command, the folder it runs in, git-cliff's variables, and its args to `commands.log`.
+const LOG_COMMAND =
+  'echo "$(basename "$0") in $(basename "$PWD"):" $(env | grep ^GIT_CLIFF_) "$*" >> "$(dirname "$0")/../commands.log"'
 
 const FAKE_GIT_CLIFF = `#!/bin/sh
 ${LOG_COMMAND}
@@ -215,8 +216,8 @@ describe("release-run", () => {
     expect(commands).toStrictEqual([
       `git-cliff in <root>: --offline --config ${CLIFF_CONFIG} --tag-pattern ^@scope/website@ --include-path packages/web/** --include-path packages/shared/** --include-path packages/core/** --unreleased --context`,
       `git-cliff in <root>: --offline --config ${CLIFF_CONFIG} --tag-pattern ^@scope/backend@ --include-path packages/api/** --unreleased --context`,
-      `release-it in web: --configDir <root> --git.tagName=@scope/website@\${version} --plugins.release-it-git-cliff.tagPattern=^@scope/website@ --plugins.release-it-git-cliff.includePaths=packages/web/** --plugins.release-it-git-cliff.includePaths=packages/shared/** --plugins.release-it-git-cliff.includePaths=packages/core/** -VV --ci`,
-      `release-it in api: --configDir <root> --git.tagName=@scope/backend@\${version} --plugins.release-it-git-cliff.tagPattern=^@scope/backend@ --plugins.release-it-git-cliff.includePaths=packages/api/** -VV --ci`,
+      `release-it in web: GIT_CLIFF__BUMP__INITIAL_TAG=@scope/website@0.1.0 --configDir <root> --git.tagName=@scope/website@\${version} --plugins.release-it-git-cliff.tagPattern=^@scope/website@ --plugins.release-it-git-cliff.includePaths=packages/web/** --plugins.release-it-git-cliff.includePaths=packages/shared/** --plugins.release-it-git-cliff.includePaths=packages/core/** -VV --ci`,
+      `release-it in api: GIT_CLIFF__BUMP__INITIAL_TAG=@scope/backend@0.1.0 --configDir <root> --git.tagName=@scope/backend@\${version} --plugins.release-it-git-cliff.tagPattern=^@scope/backend@ --plugins.release-it-git-cliff.includePaths=packages/api/** -VV --ci`,
     ])
   })
 
