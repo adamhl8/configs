@@ -191,7 +191,7 @@ The second config works at any depth: only the arrays you provide are replaced, 
 }
 ```
 
-The base tsconfig adds stricter checks like `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`, with no emit and bundler module resolution. It sets `types: ["bun"]`, so the project needs `@types/bun` installed. It leaves out every `dist/`. A project's own `exclude` replaces that instead of adding to it.
+The base tsconfig adds stricter checks like `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`, with no emit and bundler module resolution. It sets `types: ["bun"]`, so the project needs `@types/bun` installed. It covers dotfiles and dot folders too, like `.release-it.ts`, and leaves out every `dist/`. A project's own `exclude` replaces that instead of adding to it.
 
 The base sets `declaration: true` so `tsc` fails on an export whose type can't be named. tsdown doesn't catch this: with Bun's isolated linker, it silently publishes that export as `any`.
 

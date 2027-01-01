@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "include": ["${configDir}/**/*", "${configDir}/**/.*/**/*"],
+  "include": ["${configDir}/**/*", "${configDir}/**/.*", "${configDir}/**/.*/**/*", "${configDir}/**/.*/**/.*"],
   "exclude": ["${configDir}/**/dist/"],
   "compilerOptions": {
     "types": ["bun"],
