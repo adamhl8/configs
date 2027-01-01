@@ -114,7 +114,7 @@ A monorepo is set up like any other project, with one set of [config files](#set
   }
   ```
 
-  The pattern works when each folder has the package's name without the scope. Otherwise, list each package.
+  The pattern works when each folder has the package's name without the scope. Otherwise, list each package. An entry other than `index.ts` needs its own line, like `"@scope/web/server": ["./packages/web/src/server.ts"]`.
 
 - `tsdown.config.ts` picks the packages to build in `workspace`. Use the same patterns, and leave out the packages that have nothing to build, like shared code that other packages bundle. With patterns, tsdown also builds the packages you add later. tsdown doesn't warn when `workspace` misses a package, and that package would be published without its `dist/`.
 
@@ -133,6 +133,7 @@ A monorepo is set up like any other project, with one set of [config files](#set
 - The oxlint and oxfmt configs only read the root's `package.json`. Set `engines.node` there when the packages run on Node. The Hono, React, and Tailwind lint plugins only load when the root depends on `hono`, `react`, or `tailwindcss`. Add the ones your packages use to the root's `devDependencies`, and to `ignoreDependencies` in `knip.ts`, because knip reports them as unused there.
 - A package's lint exceptions go in the root's `oxlint.config.ts`, in `overrides` with `files` like `["packages/web/**"]`. An `oxlint.config.ts` in the package that extends the root's doesn't work, because the paths in the root's `overrides` then start from the package's folder.
 - For a package's own knip settings, see [knip](#knip).
+- Each published package needs its own `README.md` and `LICENSE`. The root's aren't published with it.
 - A package that needs other build options gets its own `tsdown.config.ts`. tsdown merges it over the root's, so only list what's different. Don't use `tsdownConfig` there, because its base settings would replace the root's.
 
   ```ts
@@ -605,7 +606,7 @@ jobs:
 
 Manually dispatched. `release-it` uses git-cliff (via `release-it-git-cliff`, see [release-it](#release-it)) to compute the next version from the commits, then bumps `package.json`, regenerates the changelog, commits and tags (both SSH-signed), publishes to npm, and cuts a GitHub release. There is no automatic trigger, so run it when a release is ready (the `release` task just does `gh workflow run release.yml`). A dispatch with no releasable commits fails fast because the plugin finds nothing to release.
 
-In a monorepo, name the packages to release, like `bunx bask release @scope/web @scope/api`. The task checks that each one is a public package with something to release, then starts the workflow with the names in its `packages` input. The check uses your local commits and tags, so pull first.
+In a monorepo, name the packages to release, like `bunx bask release @scope/web @scope/api`. The task checks that each one is a public package with something to release, then starts the workflow with the names in its `packages` input. The check runs git-cliff on your local commits and tags, so install git-cliff and pull first.
 
 Needs the `CI_SIGNING_KEY` secret, and `NPM_CI_TOKEN` to publish to npm (see [Secrets](#secrets)). The workflow installs git-cliff and runs the `release-run` task, which runs `release-it --ci`. With package names, like `bunx bask release-run @scope/web @scope/api`, the task releases those packages of a monorepo in that order. First it checks that each one is a public package with something to release, and stops if one isn't. If a release fails, the packages after it aren't released.
 

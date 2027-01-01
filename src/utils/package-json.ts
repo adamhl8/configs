@@ -19,8 +19,8 @@ const exportsDeclareTypes = (value: unknown): boolean => {
 }
 
 /**
- * Reads the fields that the base configs need from the `package.json` in `dir`. `dependencies` merges the regular, dev,
- * and peer dependency names. `publishesTypes` is true when the `package.json` declares types. `workspaces` holds a
+ * Reads the fields that the configs and tasks need from the `package.json` in `dir`. `dependencies` merges the regular,
+ * dev, and peer dependency names. `publishesTypes` is true when the `package.json` declares types. `workspaces` holds a
  * monorepo's package patterns, and is empty in a normal repo.
  */
 export const readPackageJson = (dir = ".") => {
