@@ -252,7 +252,7 @@ export default config
 
 The release config registers the [`release-it-git-cliff`](https://github.com/adamhl8/release-it-git-cliff) plugin with the bundled git-cliff config (`cliff.base.toml`), so there is no per-project `cliff.toml` to write. git-cliff picks the next version from the commits, and the plugin writes `CHANGELOG.md` (formatted with `oxfmt`) and sets the release notes. A project's first release says "Initial release" instead of listing its commits. A release starts by running `bunx bask build`. After the version bump, it runs `bun install --lockfile-only`, because `bun.lock` has the version of each package in a monorepo, and `bunx bask bundle` again, because tsdown inlines the `package.json` version into the bundle. The release commit includes every changed file in the repo. Its message is `release: v${version}`, and the tag is `v${version}`. It publishes with `bun publish --ignore-scripts`.
 
-In the folder of a monorepo's package, the config releases only that package. The tag is `<folder>@${version}`, like `web@0.1.0`, and the commit is `release: <folder>@${version}`. A commit counts when it changes a file in the package, or in a private package that it depends on, directly or through another private one.
+In a monorepo, release a package with [bask](#release), not by running `release-it` in its folder. The task passes the package's own tag and paths to `release-it`. The tag is `<name>@${version}`, with the name from the package's `package.json`, like `@scope/web@0.1.0`, and the commit is `release: <name>@${version}`. A commit counts when it changes a file in the package, or in a private package that it depends on, directly or through another private one.
 
 git-cliff must be on `PATH`, and the project needs `release-it-git-cliff` installed directly:
 
@@ -260,7 +260,7 @@ git-cliff must be on `PATH`, and the project needs `release-it-git-cliff` instal
 bun add -D release-it release-it-git-cliff
 ```
 
-Preview the next version or the unreleased changelog section with `release-it --release-version` or `release-it --changelog`.
+Preview the next version or the unreleased changelog section with `release-it --release-version` or `release-it --changelog`. This doesn't work for the packages of a monorepo, or for its root once a package has a tag.
 
 <details>
 <summary><i>Why does the project install <code>release-it-git-cliff</code>?</i></summary>
@@ -299,8 +299,8 @@ Run `bunx bask` to list them along with the allowed commit types.
 | `bundle`       | Runs `tsdown`                                                                                                                                                                                                   |
 | `test`         | Runs `bun test`, which passes when there are no tests                                                                                                                                                           |
 | `bump-deps`    | Updates every dependency to its latest version, then reinstalls without the lockfile, `node_modules`, or bun's cache. With `-r`/`--report`, [reports](#dependency-report) what the changes mean for the project |
-| `release`      | Starts the [release workflow](#release) (`gh workflow run release.yml`)                                                                                                                                         |
-| `release-run`  | Runs `release-it --ci`. It's hidden because only the release workflow runs it                                                                                                                                   |
+| `release`      | Starts the [release workflow](#release) (`gh workflow run release.yml`). In a monorepo, pass the names of the packages to release                                                                               |
+| `release-run`  | Runs `release-it --ci`. In a monorepo, pass the names of the packages to release. It's hidden because only the release workflow runs it                                                                         |
 | `tofu-check`   | Runs `tofu plan` to check the [GitHub repo settings](#github-repo-settings) for drift. Drift exits with code 2 without reporting a failed task                                                                  |
 | `commit-types` | Prints the allowed commit types                                                                                                                                                                                 |
 | `prepare`      | Runs `lefthook install`, the [synced files](#synced-files), and `tofu init -upgrade`                                                                                                                            |
@@ -531,7 +531,9 @@ jobs:
 
 Manually dispatched. `release-it` uses git-cliff (via `release-it-git-cliff`, see [release-it](#release-it)) to compute the next version from the commits, then bumps `package.json`, regenerates the changelog, commits and tags (both SSH-signed), publishes to npm, and cuts a GitHub release. There is no automatic trigger, so run it when a release is ready (the `release` task just does `gh workflow run release.yml`). A dispatch with no releasable commits fails fast because the plugin finds nothing to release.
 
-Needs the `CI_SIGNING_KEY` secret, and `NPM_CI_TOKEN` to publish to npm (see [Secrets](#secrets)). The workflow installs git-cliff and runs the `release-run` task: `release-it --ci`.
+In a monorepo, name the packages to release, like `bask release @scope/web @scope/api`. The task checks that each one is a public package with something to release, then starts the workflow with the names in its `packages` input. The check uses your local commits and tags, so pull first.
+
+Needs the `CI_SIGNING_KEY` secret, and `NPM_CI_TOKEN` to publish to npm (see [Secrets](#secrets)). The workflow installs git-cliff and runs the `release-run` task, which runs `release-it --ci`. With package names, like `bask release-run @scope/web @scope/api`, the task releases those packages of a monorepo in that order. First it checks that each one is a public package with something to release, and stops if one isn't. If a release fails, the packages after it aren't released.
 
 ```yaml
 # .github/workflows/release.yml
@@ -545,6 +547,34 @@ jobs:
     uses: adamhl8/configs/.github/workflows/release.yml@main
     secrets: inherit
 ```
+
+In a monorepo, the workflow takes the names of the packages and passes them on:
+
+```yaml
+# .github/workflows/release.yml
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Names of the packages to release, separated by spaces
+        type: string
+        required: true
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: adamhl8/configs/.github/workflows/release.yml@main
+    with:
+      packages: ${{ inputs.packages }}
+    secrets: inherit
+```
+
+Keep the input required. GitHub then refuses to start the workflow when `bask release` runs without names, which would release the root.
+
+If a run fails after it released some of the packages, pull and run `bask release` with the names that are left. "Re-run failed jobs" doesn't work then, because it uses the old commit.
+
+Only one release runs at a time in a repo. A second run waits for the first, then fails before it publishes anything, because its commit is out of date. Start it again after the first one is done.
 
 Pass `before-release` to run shell commands after the install, just before the release, such as installing system tools the build needs:
 

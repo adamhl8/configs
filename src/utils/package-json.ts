@@ -37,5 +37,7 @@ export const readPackageJson = (dir = ".") => {
   const publishesTypes = "types" in fields || "typings" in fields || exportsDeclareTypes(fields["exports"])
   const workspaces = stringsOf(fields["workspaces"])
 
-  return { name, isPrivate, dependencies, engines, publishesTypes, workspaces }
+  return { name, dir, isPrivate, dependencies, engines, publishesTypes, workspaces }
 }
+
+export type PackageJson = ReturnType<typeof readPackageJson>

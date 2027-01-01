@@ -1,10 +1,12 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
+import process from "node:process"
 
 import { CommandError, list, task } from "@adamhl8/bask"
 import bun, { $, Glob } from "bun"
 
 import { prepareDependencyReport } from "#configs/bask/dep-report.ts"
+import { resolveReleases } from "#configs/bask/release.ts"
 import { listPackageDirs } from "#utils/monorepo.ts"
 import { resolveProjectTailwind } from "#utils/tailwind.ts"
 
@@ -121,12 +123,20 @@ export const build = task(async ({ sh }) => {
   await tofuCheck()
 })
 
-export const release = task(async ({ sh }) => {
-  await sh`gh workflow run release.yml`
+export const release = task({ positionals: true }, async ({ sh, positionals }) => {
+  // Check the names here too, so a mistake shows before the workflow starts.
+  await resolveReleases(positionals)
+  const inputArgs = positionals.length > 0 ? ["-f", `packages=${positionals.join(" ")}`] : []
+  await sh`gh workflow run release.yml ${inputArgs}`
 })
 
-export const releaseRun = task({ hidden: true }, async ({ sh }) => {
-  await sh`release-it -VV --ci`
+export const releaseRun = task({ hidden: true, positionals: true }, async ({ sh, positionals }) => {
+  const root = process.cwd()
+  const releases = await resolveReleases(positionals)
+  for (const { dir, releaseItArgs } of releases) {
+    // oxlint-disable-next-line no-await-in-loop - release-it commits in the repo, so two can't run at once
+    await sh`release-it --configDir ${root} ${releaseItArgs} -VV --ci`.cwd(dir)
+  }
 })
 
 export const commitTypes = task(async ({ sh }) => {

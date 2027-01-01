@@ -4,6 +4,11 @@ on:
   workflow_dispatch: {}
   workflow_call:
     inputs:
+      packages:
+        description: Names of the monorepo packages to release, separated by spaces
+        type: string
+        required: false
+        default: ""
       before-release:
         description: Shell commands to run after install, just before the release
         type: string
@@ -26,6 +31,8 @@ on:
 
 jobs:
   release:
+    # allow one release at a time, because two could both publish to npm, but only one could push its commit
+    concurrency: release
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -57,8 +64,11 @@ jobs:
         run: ${{ inputs.before-release }}
 
       - name: Run release
-        run: bunx bask release-run
+        run: |
+          # shellcheck disable=SC2086 # each name is its own argument
+          bunx bask release-run $PACKAGES
         env:
+          PACKAGES: ${{ inputs.packages }}
           CI_TOKEN: ${{ secrets.CI_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
           # the .npmrc from setup-node reads this, for npm (release-it's preflight checks) and `bun publish`
