@@ -1,3 +1,39 @@
+## [4.4.0](https://github.com/adamhl8/configs/compare/v4.3.1..v4.4.0) - 2027-01-01
+
+### 🚀 Features
+
+- _(bask)_ set the first version of a monorepo's packages ([7768fb2](https://github.com/adamhl8/configs/commit/7768fb2962c1bcda4efc72f2a1eb0fa12c4979a1) by @adamhl8)
+
+- _(bask)_ support releasing the packages of a monorepo ([58f53f8](https://github.com/adamhl8/configs/commit/58f53f85d08b80ccfc701ab5a477d19a45f961cc) by @adamhl8)
+
+- _(release-it)_ support releasing a package of a monorepo ([631461d](https://github.com/adamhl8/configs/commit/631461d126c5857e01dca6c9e8a50096d74f551c) by @adamhl8)
+
+- _(bask)_ support monorepos in lint and bump-deps ([3095bc1](https://github.com/adamhl8/configs/commit/3095bc18ba575cb3842c4f24670788ef1508085e) by @adamhl8)
+
+- support monorepos in the base configs ([e85794b](https://github.com/adamhl8/configs/commit/e85794b453ffe72951d2180589228b5d6880996d) by @adamhl8)
+
+- use pi for dep report ([4a6229c](https://github.com/adamhl8/configs/commit/4a6229c35aa697312e30ddb99f4295e058cdfdd2) by @adamhl8)
+
+### 🐛 Bug Fixes
+
+- _(bask)_ allow a package's first release without typed commits ([f20d9e7](https://github.com/adamhl8/configs/commit/f20d9e72a85c82cbacb6a76d00ab08abf9d15777) by @adamhl8)
+
+- _(tsconfig)_ type check dotfiles ([12b9aa7](https://github.com/adamhl8/configs/commit/12b9aa717d470c4b53e3df96dd74df89aa912bb8) by @adamhl8)
+
+### ⚙️ Miscellaneous Tasks
+
+- _(deps)_ update release-it-git-cliff ([1c029ef](https://github.com/adamhl8/configs/commit/1c029ef27e53dfcad6a97bb3405b825f2bdf7c5a) by @adamhl8)
+
+- _(deps)_ update bask and release-it-git-cliff ([b295b1a](https://github.com/adamhl8/configs/commit/b295b1af22be100f5dd41291abb7bd098cda1cb1) by @adamhl8)
+
+- _(deps)_ update dependencies ([4f5c9f9](https://github.com/adamhl8/configs/commit/4f5c9f90dd09e52962ad870584a2826d999478a6) by @adamhl8)
+
+### 📚 Documentation
+
+- fill gaps in the section on monorepos ([6707818](https://github.com/adamhl8/configs/commit/67078181e79446e5513f6415ce8dca9632f7705b) by @adamhl8)
+
+- add a section on monorepos ([aa25e32](https://github.com/adamhl8/configs/commit/aa25e3213bdaa0c3de420aab6ce9634e0cc67070) by @adamhl8)
+
 ## [4.3.1](https://github.com/adamhl8/configs/compare/v4.3.0..v4.3.1) - 2026-12-16
 
 ### ⚙️ Miscellaneous Tasks
@@ -732,6 +768,4 @@
 
 ## [0.22.0] - 2026-06-29
 
-### 🚀 Features
-
-- add git-cliff ([ae811f9](https://github.com/adamhl8/configs/commit/ae811f94198947727e79fbe1e7bff645a20f90f0) by @adamhl8)
+Initial release
