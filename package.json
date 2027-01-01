@@ -90,7 +90,7 @@
     "oxlint-tsgolint": "^7.1.2000",
     "publint": "^0.3.25",
     "release-it": "^21.3.0",
-    "release-it-git-cliff": "^0.3.0",
+    "release-it-git-cliff": "^0.4.0",
     "tsdown": "^0.23.13",
     "typescript": "7.1.2"
   },
@@ -107,7 +107,7 @@
     "oxlint-tsgolint": ">=7.1.2000",
     "publint": ">=0.3",
     "release-it": ">=21.3",
-    "release-it-git-cliff": ">=0.3",
+    "release-it-git-cliff": ">=0.4",
     "tailwint": ">=1.1",
     "tsdown": ">=0.23.13",
     "typescript": "^7.1.2"
