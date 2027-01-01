@@ -15,6 +15,9 @@ Configs, tasks, and workflows I use across my TS projects.
 
 - [Installation](#installation)
 - [Setup](#setup)
+- [Monorepos](#monorepos)
+  - [Packages](#packages)
+  - [Releasing packages](#releasing-packages)
 - [Configs](#configs)
   - [Config merging](#config-merging)
   - [tsconfig](#tsconfig)
@@ -85,6 +88,77 @@ A project using everything here has these files:
 
 `bunfig.toml`, `.gitignore`, and the `extends` in `tsconfig.json` are kept up to date by the [synced files](#synced-files).
 
+## Monorepos
+
+A monorepo is set up like any other project, with one set of [config files](#setup) and dev tools in the root. The checks and the build run from the root and cover the whole repo. Only these files are different:
+
+- `package.json` lists the packages in `workspaces`. This has to be a plain list of patterns. The object form, and patterns that start with `!`, aren't supported.
+
+  ```json
+  // package.json
+  {
+    "private": true,
+    "workspaces": ["packages/*"]
+  }
+  ```
+
+- `tsconfig.json` points at the packages' source. Published packages that depend on each other need the `paths` setting. Without it, the checks fail until the packages are built, and the published types can turn into `any`.
+
+  ```json
+  // tsconfig.json
+  {
+    "extends": "@adamhl8/configs/tsconfig",
+    "compilerOptions": {
+      "paths": { "@scope/*": ["./packages/*/src/index.ts"] }
+    }
+  }
+  ```
+
+  The pattern works when each folder has the package's name without the scope. Otherwise, list each package.
+
+- `tsdown.config.ts` picks the packages to build in `workspace`. Use the same patterns, and leave out the packages that have nothing to build, like shared code that other packages bundle. With patterns, tsdown also builds the packages you add later. tsdown doesn't warn when `workspace` misses a package, and that package would be published without its `dist/`.
+
+  ```ts
+  // tsdown.config.ts
+  const config = tsdownConfig({
+    workspace: ["packages/*", "!packages/shared"],
+    platform: "node",
+  })
+  ```
+
+- `.github/workflows/release.yml` takes the names of the packages to release (see [Release](#release)).
+
+### Packages
+
+- The oxlint and oxfmt configs only read the root's `package.json`. Set `engines.node` there when the packages run on Node. The Hono, React, and Tailwind lint plugins only load when the root depends on `hono`, `react`, or `tailwindcss`. Add the ones your packages use to the root's `devDependencies`, and to `ignoreDependencies` in `knip.ts`, because knip reports them as unused there.
+- A package's lint exceptions go in the root's `oxlint.config.ts`, in `overrides` with `files` like `["packages/web/**"]`. An `oxlint.config.ts` in the package that extends the root's doesn't work, because the paths in the root's `overrides` then start from the package's folder.
+- For a package's own knip settings, see [knip](#knip).
+- A package that needs other build options gets its own `tsdown.config.ts`. tsdown merges it over the root's, so only list what's different. Don't use `tsdownConfig` there, because its base settings would replace the root's.
+
+  ```ts
+  // packages/web/tsdown.config.ts
+  import { defineConfig } from "tsdown"
+
+  const config = defineConfig({ entry: ["./src/index.ts", "./src/server.ts"] })
+
+  export default config
+  ```
+
+  For a CLI or an app, use `tsdownBinConfig` or `tsdownBundleConfig` there (see [tsdown](#tsdown)). Their base settings replace the root's too, which is what a CLI or an app needs.
+
+- Packages that depend on each other use the `workspace:` protocol. With a normal range, `bump-deps` can replace it with one from npm, and `bun install` can fail after a release.
+  - Use `workspace:^` for a published package, in `dependencies`. It's published as a range like `^0.2.0`, so users get its fixes without a new release of the package that depends on it.
+  - Use `workspace:*` for a private package (one with `"private": true`), in `devDependencies`. tsdown then bundles its code. Point its `exports` at its source, like `"./src/index.ts"`, because it isn't built. In `dependencies`, users would have to install a package that isn't on npm.
+
+### Releasing packages
+
+Each published package has its own version, tag, and changelog. See [Release](#release) for how to release them, and [release-it](#release-it) for the tags and which commits count.
+
+- A new package starts at version `0.0.0` and needs no tag. Its first release is `0.1.0`.
+- A package that was published before it moved into the monorepo needs a tag for its current version, like `@scope/web@1.2.0`. Put the tag on a commit that changed the package, because git-cliff skips it on any other commit, and then picks a wrong version. Push the tag too. The package's next release replaces its old `CHANGELOG.md`.
+- When a package needs unreleased changes from another one, or the other one was never released, name the other one first, like `bunx bask release @scope/api @scope/web` when `web` depends on `api`.
+- If the project sets its own git-cliff `config` in `.release-it.ts`, use `path.join(import.meta.dirname, "cliff.toml")`. release-it runs in the package's folder, so a relative path or `path.resolve("cliff.toml")` would start from there. When git-cliff can't find the file, it uses its default config.
+
 ## Configs
 
 ### Config merging
@@ -151,7 +225,7 @@ const config = oxlintConfig({ ... })
 export default defineConfig(config)
 ```
 
-The base turns on every rule category as an error, with type-aware linting and type checking, then turns off the rules that don't fit. It also loads these JS plugins with every rule on, except the rules a native rule already covers:
+The base turns on every rule category as an error, with type-aware linting, then turns off the rules that don't fit. It also loads these JS plugins with every rule on, except the rules a native rule already covers:
 
 - Always: [bunisms](https://github.com/himynameisdave/eslint-plugin-bunisms), [clean-modules](https://github.com/adamhl8/oxlint-plugin-clean-modules), [directive-comments](https://github.com/tunderadev/oxlint-plugin-directive-comments), [e18e](https://github.com/e18e/eslint-plugin), [package-boundaries](https://github.com/adamhl8/oxlint-plugin-package-boundaries), and [regexp](https://github.com/ota-meshi/eslint-plugin-regexp)
 - When the project depends on `hono`: [hono](https://github.com/ouka-lab/eslint-plugin-hono)
@@ -184,7 +258,7 @@ The base leaves `fixtures` and `fixture` dirs out of the analysis, at any depth.
 
 The production run starts from the entries marked with a trailing `!`. The base tsconfig's `outDir` lets knip map the `dist/` files in `package.json`'s `main`, `bin`, and `exports` back to `src/`, so those count without any marking. knip's default entries (`index`, `cli`, and `main`, at the root or in `src/`) are marked too. A project's own top-level `entry` replaces knip's default entries. So mark each runtime entry the project lists, like `entry: ["src/server.ts!"]`. An entry without the `!`, like a script or a test that runs by path, counts only in the plain run.
 
-In a monorepo, the base covers the root and every package. This needs `workspaces` in the root `package.json` to be a plain list of patterns, like `["packages/*"]`. knip ignores a top-level `entry` or `project` in a monorepo, so put a project's own under the same pattern:
+In a [monorepo](#monorepos), the base covers the root and every package. knip ignores a top-level `entry` or `project` there, so put a project's own under the pattern from `workspaces`:
 
 ```ts
 const config = knipConfig({
@@ -196,7 +270,7 @@ const config = knipConfig({
 
 - This keeps the base's `project`, but the `entry` replaces knip's default entries in every package that matches. So list `src/index.ts!` too.
 - Settings for a single package, like `"packages/lib"`, replace the ones from `"packages/*"` for that package, so they have to repeat the base's `project`.
-- knip can only map a package's `dist/` files back to `src/` if the package has its own `tsconfig.json`. A package needs one when its `exports` or `bin` point at a `dist/` file that isn't built from a default entry. It only has to contain `{ "extends": "../../tsconfig.json" }`. This also removes the "Package entry file not found" hint that knip gives for any `dist/` file in `exports` until the package is built.
+- knip finds a package's other entries when they're listed in its own `tsdown.config.ts`. When they're listed in the root's instead, give the package a `tsconfig.json` with only `{ "extends": "../../tsconfig.json" }`. Otherwise knip reports them as unused.
 
 ### tsdown
 
@@ -250,7 +324,7 @@ const config = releaseItConfig({ ... })
 export default config
 ```
 
-The release config registers the [`release-it-git-cliff`](https://github.com/adamhl8/release-it-git-cliff) plugin with the bundled git-cliff config (`cliff.base.toml`), so there is no per-project `cliff.toml` to write. git-cliff picks the next version from the commits, and the plugin writes `CHANGELOG.md` (formatted with `oxfmt`) and sets the release notes. A project's first release says "Initial release" instead of listing its commits. A release starts by running `bunx bask build`. After the version bump, it runs `bun install --lockfile-only`, because `bun.lock` has the version of each package in a monorepo, and `bunx bask bundle` again, because tsdown inlines the `package.json` version into the bundle. The release commit includes every changed file in the repo. Its message is `release: v${version}`, and the tag is `v${version}`. It publishes with `bun publish --ignore-scripts`.
+The release config registers the [`release-it-git-cliff`](https://github.com/adamhl8/release-it-git-cliff) plugin with the bundled git-cliff config (`cliff.base.toml`), so there is no per-project `cliff.toml` to write. git-cliff picks the next version from the commits, and the plugin writes `CHANGELOG.md` (formatted with `oxfmt`) and sets the release notes. A project's first release says "Initial release" instead of listing its commits. A release starts by running `bunx bask build`. After the version bump, it runs `bun install --lockfile-only`, because `bun.lock` has the version of each package in a monorepo, and `bunx bask bundle` again, because tsdown inlines the `package.json` version into the bundle. The release commit includes every changed file in the repo. Its message is `release: v${version}`, and the tag is `v${version}`. It publishes with `bun publish --ignore-scripts`. A package with a scope in its name needs `"publishConfig": { "access": "public" }` in its `package.json`, because npm restricts access to scoped packages by default.
 
 In a monorepo, release a package with [bask](#release), not by running `release-it` in its folder. The task passes the package's own tag and paths to `release-it`. The tag is `<name>@${version}`, with the name from the package's `package.json`, like `@scope/web@0.1.0`, and the commit is `release: <name>@${version}`. A commit counts when it changes a file in the package, or in a private package that it depends on, directly or through another private one.
 
@@ -311,7 +385,7 @@ The tasks skip the steps a project doesn't need, so projects can use them as-is:
 - `bundle` runs `tsdown` only when the project has a `tsdown.config.ts`.
 - `tofu-check` and `tofu init` run only outside CI, in a project with a root `.tofu` file, on a machine with the `adamhl8` AWS profile.
 - `prepare` skips `lefthook install` in CI, so commits made by the workflows don't run the hooks.
-- `bump-deps` updates the root and every package in a monorepo. This needs `workspaces` in the root `package.json` to be a plain list of patterns, like `["packages/*"]`. The root's `.ncurc` applies to every package, but can't have `workspaces: true`. Packages that depend on each other should use `workspace:*`, because a normal range can be replaced with one from npm.
+- `bump-deps` updates the root and every package in a [monorepo](#monorepos). The root's `.ncurc` applies to every package, but can't have `workspaces: true`. Packages that depend on each other use the `workspace:` protocol (see [Packages](#packages)).
 - `bump-deps -r` runs the [dependency report](#dependency-report) only when a range changed by more than a patch, on a machine with `pi` installed.
 
 tailwint runs on `.astro` files because oxlint can't see Astro markup. It only checks and never fixes, because tailwint resolves a class conflict by deleting a class by position, not by which one wins. Projects with `.astro` files install it:
@@ -400,7 +474,7 @@ A tsconfig can't branch on the project, so the right base config is synced into 
 
 A package that publishes types has to declare them for this to work. TypeScript also finds a `.d.ts` next to its `.js` without one, but this sync would then turn off the `declaration` check that protects those types.
 
-In a monorepo, the sync checks the root and every package, and one that declares types is enough. This needs `workspaces` in the root `package.json` to be a plain list of patterns, like `["packages/*"]`. The root's `tsconfig.json` covers the whole repo, so `tsc` then checks the declarations of the other packages too.
+In a [monorepo](#monorepos), the sync checks the root and every package, and one that declares types is enough. The root's `tsconfig.json` covers the whole repo, so `tsc` then checks the declarations of the other packages too.
 
 Only the `extends` value changes, so comments, formatting, and other options are left untouched. To opt out, extend anything other than these two configs, or set `declaration` in the project's own `compilerOptions`. The sync can also be run manually by running `adamhl8-tsconfig`.
 
@@ -531,9 +605,9 @@ jobs:
 
 Manually dispatched. `release-it` uses git-cliff (via `release-it-git-cliff`, see [release-it](#release-it)) to compute the next version from the commits, then bumps `package.json`, regenerates the changelog, commits and tags (both SSH-signed), publishes to npm, and cuts a GitHub release. There is no automatic trigger, so run it when a release is ready (the `release` task just does `gh workflow run release.yml`). A dispatch with no releasable commits fails fast because the plugin finds nothing to release.
 
-In a monorepo, name the packages to release, like `bask release @scope/web @scope/api`. The task checks that each one is a public package with something to release, then starts the workflow with the names in its `packages` input. The check uses your local commits and tags, so pull first.
+In a monorepo, name the packages to release, like `bunx bask release @scope/web @scope/api`. The task checks that each one is a public package with something to release, then starts the workflow with the names in its `packages` input. The check uses your local commits and tags, so pull first.
 
-Needs the `CI_SIGNING_KEY` secret, and `NPM_CI_TOKEN` to publish to npm (see [Secrets](#secrets)). The workflow installs git-cliff and runs the `release-run` task, which runs `release-it --ci`. With package names, like `bask release-run @scope/web @scope/api`, the task releases those packages of a monorepo in that order. First it checks that each one is a public package with something to release, and stops if one isn't. If a release fails, the packages after it aren't released.
+Needs the `CI_SIGNING_KEY` secret, and `NPM_CI_TOKEN` to publish to npm (see [Secrets](#secrets)). The workflow installs git-cliff and runs the `release-run` task, which runs `release-it --ci`. With package names, like `bunx bask release-run @scope/web @scope/api`, the task releases those packages of a monorepo in that order. First it checks that each one is a public package with something to release, and stops if one isn't. If a release fails, the packages after it aren't released.
 
 ```yaml
 # .github/workflows/release.yml
@@ -570,9 +644,9 @@ jobs:
     secrets: inherit
 ```
 
-Keep the input required. GitHub then refuses to start the workflow when `bask release` runs without names, which would release the root.
+Keep the input required. GitHub then refuses to start the workflow when `bunx bask release` runs without names, which would release the root.
 
-If a run fails after it released some of the packages, pull and run `bask release` with the names that are left. "Re-run failed jobs" doesn't work then, because it uses the old commit.
+If a run fails after it released some of the packages, pull and run `bunx bask release` with the names that are left. "Re-run failed jobs" doesn't work then, because it uses the old commit.
 
 Only one release runs at a time in a repo. A second run waits for the first, then fails before it publishes anything, because its commit is out of date. Start it again after the first one is done.
 
