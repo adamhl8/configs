@@ -32,7 +32,7 @@ const getIncludePaths = (packageJson: PackageJson, privatePackages: PackageJson[
   return [`${dir}/**`, ...included.flatMap((privatePackage) => getIncludePaths(privatePackage, others))]
 }
 
-const hasUnreleasedCommits = async (packageToRelease: PackageToRelease) => {
+const hasSomethingToRelease = async (packageToRelease: PackageToRelease) => {
   const { tagPattern, includePaths } = packageToRelease
   const config = configFilePath("cliff.base.toml")
   const pathArgs = includePaths.flatMap((includePath) => ["--include-path", includePath])
@@ -40,7 +40,9 @@ const hasUnreleasedCommits = async (packageToRelease: PackageToRelease) => {
     await $`git-cliff --offline --config ${config} --tag-pattern ${tagPattern} ${pathArgs} --unreleased --context`.quiet()
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion - trust the shape that `git-cliff --context` prints
   const releases = output.json() as { commits: unknown[] }[]
-  return releases.some(({ commits }) => commits.length > 0)
+  // git-cliff leaves out commits without a type, so it prints no releases for a new package that only has those.
+  const isFirstRelease = releases.length === 0
+  return isFirstRelease || releases.some(({ commits }) => commits.length > 0)
 }
 
 const toRelease = (packageToRelease: PackageToRelease): Release => {
@@ -84,8 +86,8 @@ export const resolveReleases = async (names: string[]): Promise<Release[]> => {
 
   for (const packageToRelease of packagesToRelease) {
     // oxlint-disable-next-line no-await-in-loop - stop at the first package that has nothing to release
-    const hasCommits = await hasUnreleasedCommits(packageToRelease)
-    if (!hasCommits) throw new Error(`'${packageToRelease.name}' has nothing to release.`)
+    const isReleasable = await hasSomethingToRelease(packageToRelease)
+    if (!isReleasable) throw new Error(`'${packageToRelease.name}' has nothing to release.`)
   }
 
   return packagesToRelease.map(toRelease)

@@ -141,6 +141,7 @@ const FAKE_GIT_CLIFF = `#!/bin/sh
 ${LOG_COMMAND}
 case "$*" in
   *packages/idle/*) echo '[{ "commits": [] }]' ;;
+  *packages/new/*) echo '[]' ;;
   *) echo '[{ "commits": [{ "message": "a fix" }] }]' ;;
 esac
 `
@@ -231,6 +232,16 @@ describe("release-run", () => {
 
     expect(gitCliff).toContain(String.raw`--tag-pattern ^web\.js@ `)
     expect(releaseIt).toContain(String.raw`.tagPattern=^web\.js@ `)
+  })
+
+  it("should make a package's first release when none of its commits has a type", async () => {
+    const files = {
+      "package.json": JSON.stringify({ workspaces: ["packages/*"] }),
+      "packages/new/package.json": JSON.stringify({ name: "new" }),
+    }
+    const { commands } = await runReleaseTask("release-run", files, ["new"])
+
+    expect(commands.at(-1)).toStartWith("release-it in new:")
   })
 
   it("should release nothing when one package has nothing to release", async () => {
